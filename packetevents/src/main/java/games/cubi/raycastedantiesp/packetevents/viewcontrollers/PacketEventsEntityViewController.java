@@ -119,7 +119,11 @@ public abstract class PacketEventsEntityViewController extends PacketEntityViewC
 
         handleEntityPackets(event, event.getUser(), playerData, world, currentTick);
 
-        if (playerData.entityView().hasPendingTransitions() || playerData.playerView().hasPendingTransitions()) {
+        if (event.getPacketType() == PacketType.Play.Server.BUNDLE) {
+            playerData.nettyData().packetsAreWithinBundle = !playerData.nettyData().packetsAreWithinBundle;
+        }
+        if (!playerData.nettyData().packetsAreWithinBundle
+                && (playerData.entityView().hasPendingTransitions() || playerData.playerView().hasPendingTransitions())) {
             PlayerData transitionData = playerData;
             User viewer = event.getUser();
             event.getTasksAfterSend().add(() -> processPendingEntityTransitions(transitionData, viewer));

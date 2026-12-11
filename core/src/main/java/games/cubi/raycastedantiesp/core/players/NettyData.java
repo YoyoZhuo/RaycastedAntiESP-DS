@@ -28,6 +28,8 @@ import static games.cubi.raycastedantiesp.core.tracked.NettyEntity.NO_VEHICLE;
  * Per-player mutable state intended for Netty-side packet tracking and deferred reconciliation.
  */
 public class NettyData implements Clearable {
+    // PacketEvents presents each bundle as two delimiters around its outbound packets.
+    public boolean packetsAreWithinBundle;
     private static final int DEFAULT_MAP_SIZE = 16;
     //
     // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------

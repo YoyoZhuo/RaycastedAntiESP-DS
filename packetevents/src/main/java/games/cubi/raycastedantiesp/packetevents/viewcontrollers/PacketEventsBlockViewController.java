@@ -99,13 +99,23 @@ public abstract class PacketEventsBlockViewController implements PacketListener 
                 && WorldCheckRegistry.checksEnabledIn(world)
                 && !playerData.hasBypassPermission();
         BlockView blockView = playerData.blockView();
-        blockView.applyTileEntityCheckMode(tileChecksEnabled, currentTick,
-                tileEntity -> sendTileEntityVisibilityRepair(event.getUser(), tileEntity));
+        User viewer = event.getUser();
+        boolean insideBundle = playerData.nettyData().packetsAreWithinBundle;
+        if (!insideBundle) {
+            if (event.getPacketType() == PacketType.Play.Server.BUNDLE) {
+                // A DS profile or world change can reveal many tiles. Send repairs after the closing delimiter.
+                event.getTasksAfterSend().add(() -> blockView.applyTileEntityCheckMode(tileChecksEnabled, currentTick,
+                        tileEntity -> sendTileEntityVisibilityRepair(viewer, tileEntity)));
+            } else {
+                blockView.applyTileEntityCheckMode(tileChecksEnabled, currentTick,
+                        tileEntity -> sendTileEntityVisibilityRepair(viewer, tileEntity));
+            }
+        }
 
         handleBlockPackets(event, event.getUser(), playerData, world, currentTick, tileChecksEnabled);
 
-        if (blockView.hasPendingTransitions()) {
-            processTileEntityTransitions(event.getUser(), playerData);
+        if (!insideBundle && blockView.hasPendingTransitions()) {
+            event.getTasksAfterSend().add(() -> processTileEntityTransitions(viewer, playerData));
         }
     }
 
